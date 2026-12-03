@@ -60,23 +60,31 @@ Pierwsza część projektu polega na rozwiązaniu problemu klasyfikacji na danyc
   * Silne niezbalansowanie klas w zmiennej `stroke` (ok. 5% przypadków pozytywnych vs 95% negatywnych) – wymaga zastosowania podziału stratyfikowanego (`stratify`), wag klas (`class_weight='balanced'`) oraz oceny modeli za pomocą metryk *Precision*, *Recall* i *F1-score*, a nie samego *Accuracy*.
 
 ### Checklista zadań (Zadanie na 4)
-- [ ] **Statystyczna analiza danych (EDA):**
-  - [ ] Sprawdzenie wymiarów zbioru (liczba wierszy i kolumn), typów zmiennych oraz duplikatów.
-  - [ ] Identyfikacja brakujących wartości (`N/A` w `bmi`) oraz wartości odstających (*outliers*).
-  - [ ] Wyznaczenie podstawowych statystyk opisowych (średnia, mediana, odchylenie standardowe, kwartyle).
-  - [ ] Wizualizacja rozkładu klas (sprawdzenie zbalansowania zbioru), histogramy cech oraz macierz korelacji (*heatmap*).
-- [ ] **Przygotowanie danych (Preprocessing):**
-  - [ ] Usunięcie kolumny `id` oraz uzupełnienie braków w kolumnie `bmi` medianą.
-  - [ ] Kodowanie zmiennych kategorycznych (`gender`, `ever_married`, `work_type`, `Residence_type`, `smoking_status`) na postać numeryczną (*One-Hot Encoding*).
-  - [ ] Podział zbioru na część treningową (80%) i testową (20%) z zachowaniem proporcji klas (`stratify`).
-  - [ ] Standaryzacja cech numerycznych (`StandardScaler`) dopasowana wyłącznie do zbioru treningowego.
-- [ ] **Budowa i trening płytkiej sieci neuronowej (MLP):**
-  - [ ] Zaprojektowanie architektury w Keras (warstwa wejściowa, 1–2 warstwy ukryte z funkcją aktywacji `ReLU`, warstwa wyjściowa z funkcją `Sigmoid`).
-  - [ ] Trening modelu (optymalizator `Adam`, uwzględnienie niezbalansowania klas) z wydzieleniem zbioru walidacyjnego oraz zapisaniem historii uczenia (wykresy *Loss* i *Accuracy*).
-- [ ] **Modele porównawcze i ewaluacja:**
-  - [ ] Wytrenowanie na tych samych danych **drzewa decyzyjnego** (`DecisionTreeClassifier`) oraz **naiwnego klasyfikatora Bayesa** (`GaussianNB`).
-  - [ ] Zestawienie wszystkich trzech modeli według metryk: *Accuracy*, *Precision*, *Recall* oraz *F1-score*.
-  - [ ] Sformułowanie wniosków dotyczących skuteczności płytkiej sieci względem klasycznych algorytmów na danych tabelarycznych.
+- [x] **Statystyczna analiza danych (EDA):**
+  - [x] Sprawdzenie wymiarów zbioru (5110 wierszy, 12 kolumn), typów zmiennych oraz duplikatów (0).
+  - [x] Identyfikacja brakujących wartości (`NaN` w `bmi` – 201 rekordów) oraz nietypowych kategorii (`Other` w `gender`, `Unknown` w `smoking_status`).
+  - [x] Wyznaczenie podstawowych statystyk opisowych (średnia, mediana, odchylenie standardowe, kwartyle) i rozkładów kategorii.
+  - [x] Wizualizacja rozkładu klas (silne niezbalansowanie ~4,9% udarów), histogram wieku vs udar, wykres pudełkowy glukozy oraz macierz korelacji (*heatmap*).
+- [x] **Przygotowanie danych (Preprocessing):**
+  - [x] Usunięcie kolumny `id` oraz pojedynczego rekordu `Other` w `gender`.
+  - [x] Kodowanie zmiennych kategorycznych (`gender`, `ever_married`, `work_type`, `Residence_type`, `smoking_status`) na postać numeryczną (*One-Hot Encoding*).
+  - [x] Podział zbioru na część treningową (80%) i testową (20%) z zachowaniem proporcji klas (`stratify`).
+  - [x] Uzupełnienie braków w `bmi` medianą (`28.10`) obliczoną wyłącznie na `X_train` (brak wycieku danych) oraz standaryzacja cech numerycznych (`StandardScaler`) dopasowana wyłącznie do `X_train`.
+- [x] **Budowa i trening płytkiej sieci neuronowej (MLP):**
+  - [x] Zaprojektowanie architektury w Keras (`Dense(32, ReLU)` -> `Dropout(0.2)` -> `Dense(16, ReLU)` -> `Dense(1, Sigmoid)`).
+  - [x] Trening modelu (`Adam`, `binary_crossentropy`, `class_weight="balanced"`, `EarlyStopping(monitor="val_loss", patience=8, restore_best_weights=True)` — zatrzymanie na 46. epoce, najlepsze wagi z 38. epoki) wraz z wykresami *Loss* i *Accuracy*.
+- [x] **Modele porównawcze i ewaluacja:**
+  - [x] Wytrenowanie na tych samych danych **drzewa decyzyjnego** (`DecisionTreeClassifier(max_depth=5, class_weight="balanced")`) oraz **naiwnego klasyfikatora Bayesa** (`GaussianNB`).
+  - [x] Zestawienie wszystkich trzech modeli według metryk: *Accuracy*, *Precision*, *Recall*, *F1-Score*, *ROC-AUC* i *PR-AUC*, wraz z macierzami pomyłek oraz krzywymi ROC i Precision-Recall.
+  - [x] Sformułowanie opisów sekcji i wniosków końcowych w notatniku [`notebooks/01_stroke_prediction_mlp.ipynb`](notebooks/01_stroke_prediction_mlp.ipynb).
+
+#### Wyniki Zadania na 4 (zbiór testowy, 1022 obserwacje)
+
+| Model | Accuracy | Precision (Udar) | Recall (Wykrywalność udaru) | F1-Score | ROC-AUC | PR-AUC |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Płytka Sieć Neuronowa (MLP)** | `0.7593` | `0.1449` | `0.80` | `0.2454` | `0.8305` | `0.2581` |
+| **Drzewo Decyzyjne (`max_depth=5`)** | `0.7387` | `0.1322` | `0.78` | `0.2261` | `0.7986` | `0.1784` |
+| **Naiwny Bayes (`GaussianNB`)** | `0.3620` | `0.0700` | `0.98` | `0.1307` | `0.7966` | `0.1809` |
 
 ---
 
@@ -119,7 +127,7 @@ Druga część projektu rozszerza zakres prac o przetwarzanie obrazów z wykorzy
 | :---: | :--- | :--- |
 | **1** | Wybór narzędzi, środowiska sprzętowego i założenie repozytorium GitHub | ✅ Zakończony |
 | **2** | Wybór i pobranie zbioru tabelarycznego do Zadania na 4 (`healthcare-dataset-stroke-data.csv`) | ✅ Zakończony |
-| **3** | Analiza statystyczna (EDA), preprocessing i trening modeli (Zadanie na 4) | 🔄 W trakcie |
+| **3** | Analiza statystyczna (EDA), preprocessing i trening modeli (Zadanie na 4) | ✅ Zakończony |
 | **4** | Wybór zbioru obrazów i trening sieci CNN na GPU (Zadanie na 5) | ⏳ Do zrobienia |
 | **5** | Opracowanie końcowego sprawozdania/prezentacji z wnioskami i kodem | ⏳ Do zrobienia |
 
