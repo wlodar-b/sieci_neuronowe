@@ -32,3 +32,8 @@ Ustawienia lokalne edytorów (VS Code, PyCharm)
 Pliki systemowe (Windows / macOS)
 Thumbs.db
 .DS_Store
+
+header.tex
+main.tex
+PWr.png
+/figures
